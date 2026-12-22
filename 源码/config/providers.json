@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "activeProfileId": "deepseek-flash",
+  "profiles": [
+    {
+      "id": "deepseek-flash",
+      "name": "DeepSeek · 日常",
+      "type": "deepseek",
+      "baseUrl": "https://api.deepseek.com",
+      "protocol": "responses",
+      "model": "deepseek-flash",
+      "credential": {
+        "method": "environment",
+        "envVar": "DEEPSEEK_API_KEY"
+      },
+      "options": {
+        "thinking": "disabled",
+        "reasoningEffort": "low",
+        "stream": true,
+        "timeoutSeconds": 60,
+        "maxOutputTokens": 4096
+      }
+    },
+    {
+      "id": "deepseek-pro",
+      "name": "DeepSeek · 深度",
+      "type": "deepseek",
+      "baseUrl": "https://api.deepseek.com",
+      "protocol": "responses",
+      "model": "deepseek-v4-pro",
+      "credential": {
+        "method": "environment",
+        "envVar": "DEEPSEEK_API_KEY"
+      },
+      "options": {
+        "thinking": "enabled",
+        "reasoningEffort": "high",
+        "stream": true,
+        "timeoutSeconds": 120,
+        "maxOutputTokens": 8192
+      }
+    },
+    {
+      "id": "codex-isolated",
+      "name": "Codex · 独立配置",
+      "type": "codex",
+      "protocol": "codex_cli",
+      "isolatedHome": "config/codex-home",
+      "model": "",
+      "options": {
+        "thinking": "disabled",
+        "reasoningEffort": "low",
+        "stream": true,
+        "timeoutSeconds": 60,
+        "maxOutputTokens": 4096
+      }
+    }
+  ]
+}

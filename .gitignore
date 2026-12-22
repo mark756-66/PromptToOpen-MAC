@@ -1,0 +1,24 @@
+# 构建产物
+build/
+stage/
+out/
+*.app/
+*.app
+*.dmg
+*.zip
+
+# 内置 Node 下载缓存
+node-v*/
+node-*/
+
+# 运行时数据
+config/webview-data/
+config/desktop.lock
+config/appearance.json
+config/background.json
+*.log
+
+# 系统与编辑器
+.DS_Store
+.vscode/
+.idea/

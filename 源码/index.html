@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Optimizer · V1</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="profiles.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="config-ui.js" defer></script>
+  <script src="desktop.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6ZM12 14v7"/></symbol>
+    <symbol id="read" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="3"/><path d="M3 8h18M12 11v5m-3-3 3 3 3-3"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M15 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="m8 5-4 4 4 4M4 9h10a6 6 0 0 1 0 12"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="connection" viewBox="0 0 24 24"><path d="M8 8H5a4 4 0 0 0 0 8h3m8-8h3a4 4 0 0 1 0 8h-3M8 12h8"/></symbol>
+  </svg>
+
+  <main class="preview">
+    <section class="app" data-theme="light" aria-label="Prompt Optimizer">
+      <div class="wallpaper" aria-hidden="true"></div>
+      <nav class="rail" aria-label="功能导航">
+        <span class="app-mark" title="Prompt Optimizer">p<span>·</span></span>
+        <button class="rail-button active" id="homeBtn" title="提示词优化" aria-label="提示词优化" aria-pressed="true"><svg class="icon"><use href="#spark"/></svg></button>
+        <button class="rail-button" id="apiBtn" title="API 配置" aria-label="API 配置" aria-pressed="false"><svg class="icon"><use href="#connection"/></svg></button>
+        <button class="rail-button" id="extensionsBtn" title="扩展功能" aria-label="扩展功能"><svg class="icon"><use href="#plus"/></svg></button>
+        <span class="rail-space"></span>
+        <button class="rail-button" id="settingsBtn" title="设置" aria-label="设置" aria-pressed="false"><svg class="icon"><use href="#sliders"/></svg></button>
+        <span class="version">v1</span>
+      </nav>
+      <div class="surface">
+        <header class="titlebar">
+          <div class="title pywebview-drag-region"><h1>Prompt Optimizer</h1><span class="title-divider"></span><span id="viewLabel">工作区</span></div>
+          <div class="window-actions"><button class="icon-button" id="pinBtn" title="置顶预览" aria-label="窗口置顶预览" aria-pressed="false"><svg class="icon"><use href="#pin"/></svg></button><button class="icon-button desktop-only" id="minimizeBtn" title="最小化" aria-label="最小化" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="icon-button desktop-only window-close" id="closeWindowBtn" title="关闭应用" aria-label="关闭应用" hidden><svg class="icon"><use href="#close"/></svg></button></div>
+        </header>
+
+        <section class="workspace" id="workspace">
+          <div class="editor-heading">
+            <div class="tabs" role="tablist" aria-label="文本内容">
+              <button id="draftTab" role="tab" aria-selected="true" aria-controls="editorPanel" tabindex="0" class="tab active">原文</button>
+              <button id="resultTab" role="tab" aria-selected="false" aria-controls="editorPanel" tabindex="-1" class="tab" disabled>优化结果</button>
+            </div>
+            <button class="text-button" id="clearBtn" disabled>清空</button>
+            <button class="text-button" id="restoreBtn" hidden><svg class="icon"><use href="#undo"/></svg>恢复原文</button>
+          </div>
+          <section class="editor" id="editorPanel" role="tabpanel" aria-labelledby="draftTab">
+            <textarea id="editorText" aria-label="原始提示词" placeholder="把你的想法写在这里。&#10;&#10;不用组织语言，先表达你想做什么。" spellcheck="false"></textarea>
+            <div class="editor-meta"><button class="example-button" id="exampleBtn">试试示例 <span aria-hidden="true">↗</span></button><span id="count">0 字</span></div>
+          </section>
+          <div class="feedback" role="status" aria-live="polite"><span id="feedbackText">保留原意，让表达更清晰。</span></div>
+          <div class="actions">
+            <button class="secondary-button" id="readBtn"><svg class="icon"><use href="#read"/></svg><span id="readLabel">读取输入框</span></button>
+            <button class="primary-button" id="primaryBtn" disabled><svg class="icon" id="primaryIcon"><use href="#spark"/></svg><span id="primaryLabel">优化</span></button>
+          </div>
+        </section>
+
+        <section class="settings" id="settings" aria-labelledby="settingsTitle" hidden>
+          <div class="settings-heading"><div><h2 id="settingsTitle">让它更像你</h2><p>轻一点，也留一点自己的风格。</p></div><button class="text-button" id="backBtn">返回工作区 <span aria-hidden="true">↗</span></button></div>
+          <div class="setting-row"><div><h3>外观</h3><p>浅色或深色，文字始终清晰</p></div><div class="segmented" role="group" aria-label="外观主题"><button data-theme="light" aria-pressed="true">浅色</button><button data-theme="dark" aria-pressed="false">深色</button></div></div>
+          <div class="setting-row"><div><label for="opacity">面板不透明度</label><p>只调整背景，文字保持不透明</p></div><div class="range-control"><input id="opacity" type="range" min="55" max="100" value="82"><output id="opacityValue" for="opacity">82%</output></div></div>
+          <div class="background-section"><div class="setting-row no-border"><div><h3>背景</h3><p>选择氛围，或换成自己的图片</p></div><button class="text-button" id="resetBgBtn">恢复默认</button></div><div class="background-options" role="group" aria-label="背景样式"><button class="bg-option mist" data-background="mist" aria-pressed="true"><span class="bg-swatch"></span>雾蓝</button><button class="bg-option dusk" data-background="dusk" aria-pressed="false"><span class="bg-swatch"></span>暮色</button><button class="bg-option plain" data-background="plain" aria-pressed="false"><span class="bg-swatch"></span>纯净</button><button class="bg-option custom" id="uploadBtn" aria-pressed="false"><span class="bg-swatch"><svg class="icon"><use href="#image"/></svg></span><span id="customLabel">上传图片</span></button></div><input type="file" id="backgroundFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden><p class="file-note" id="fileNote">图片仅在本地预览，不会上传。</p></div>
+          <div class="setting-row provider-row"><div><h3>模型与 API</h3><p>独立管理你的连接档案</p></div><button class="text-button" id="manageApiBtn">管理配置 <span aria-hidden="true">↗</span></button></div>
+        </section>
+
+        <section class="api-settings" id="apiSettings" aria-labelledby="apiTitle" hidden>
+          <div class="api-heading"><div><h2 id="apiTitle">模型与 API</h2><p>连接可以切换，工作区保持简单。</p></div><span class="storage-badge" id="storageBadge">正在读取配置</span></div>
+          <div class="profile-picker"><label class="sr-only" for="profilePicker">编辑配置档案</label><select id="profilePicker"></select><button class="small-button" id="newProfileBtn">新增</button><button class="small-button" id="duplicateProfileBtn" title="复制当前档案">复制</button></div>
+          <form id="profileForm" autocomplete="off">
+              <div class="api-scroll">
+              <div class="desktop-key field desktop-only" id="desktopKeyPanel" hidden><div class="credential-head"><label for="desktopKey">API 密钥</label><span id="desktopKeyStatus" class="credential-tag">正在检查…</span></div><input id="desktopKey" type="password" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="粘贴密钥，点击下方保存配置即可"><div class="key-note-row"><p class="field-note">Windows 加密保存 · 留空保留原密钥</p><button type="button" id="removeKeyBtn" class="text-button">移除密钥</button></div></div>
+              <div class="field-grid"><div class="field"><label for="profileName">档案名称</label><input id="profileName" required maxlength="48" placeholder="例如：DeepSeek 日常"></div><div class="field"><label for="profileType">连接方式</label><select id="profileType"><option value="deepseek">DeepSeek API</option><option value="compatible">自定义兼容 API</option><option value="codex">Codex 独立配置（预留）</option></select></div></div>
+              <div id="apiFields">
+                <div class="field"><label for="baseUrl">API 地址 <span>Base URL</span></label><input id="baseUrl" type="url" spellcheck="false" placeholder="https://api.deepseek.com" maxlength="512"><p class="field-note">填写基础地址，例如 /v1；无需填写 /responses 或 /chat/completions。</p></div>
+                <div class="field-grid"><div class="field"><label for="apiProtocol">协议</label><select id="apiProtocol"><option value="responses">Responses API</option><option value="chat_completions">Chat Completions</option></select></div><div class="field"><label for="modelId">模型名称</label><input id="modelId" list="deepseekModels" maxlength="100" spellcheck="false" placeholder="deepseek-flash"><datalist id="deepseekModels"><option value="deepseek-flash"><option value="deepseek-v4-pro"></datalist></div></div>
+                <div class="credential-field environment-field"><div class="credential-head"><label for="keyEnv">密钥环境变量</label><span class="credential-tag">仅保存名称</span></div><input id="keyEnv" maxlength="100" spellcheck="false" placeholder="DEEPSEEK_API_KEY"><p class="field-note">填写环境变量名称；桌面版可直接输入密钥并加密保存。</p></div>
+                <details id="advancedSettings"><summary>高级设置 <span>思考模式 · 输出 · 超时</span></summary><div class="advanced-body"><div class="field-grid"><div class="field"><label for="thinkingMode">思考模式</label><select id="thinkingMode"><option value="disabled">关闭 · 优先速度</option><option value="enabled">开启</option></select></div><div class="field"><label for="reasoningEffort">推理强度</label><select id="reasoningEffort"><option value="low">低</option><option value="high">高</option><option value="max">最高</option></select></div></div><div class="field-grid"><div class="field"><label for="timeoutSeconds">超时（秒）</label><input id="timeoutSeconds" type="number" min="10" max="300" value="60" required></div><div class="field"><label for="maxOutputTokens">输出上限（tokens）</label><input id="maxOutputTokens" type="number" min="256" max="16384" value="2048" required></div></div><label class="checkbox-label"><input id="streamOutput" type="checkbox" checked>流式输出 <span>更早看到结果</span></label><p class="field-note">思考模式也消耗输出额度；结果不完整时可调高上限或关闭思考。</p></div></details>
+              </div>
+              <div class="codex-isolation" id="codexFields" hidden><svg class="icon"><use href="#check"/></svg><div><strong>独立的 Codex 工作目录</strong><code>config/codex-home/</code><p>后续使用该目录单独配置与登录；当前仅预留档案，不启动 Codex。</p></div></div>
+            </div>
+            <div class="profile-feedback" id="profileFeedback" role="status" aria-live="polite">正在加载…</div>
+            <div class="profile-actions"><div class="profile-secondary-actions"><button type="button" class="text-button" id="validateProfileBtn">校验格式</button><button type="button" class="text-button" id="revertProfileBtn">撤销修改</button></div><div><button type="button" class="secondary-button" id="activateProfileBtn">设为当前</button><button type="submit" class="primary-button" id="saveProfileBtn">保存配置</button></div></div>
+          </form>
+        </section>
+
+        <footer class="footer"><div class="model-switcher"><button class="model-button" id="modelBtn" title="切换配置档案" aria-expanded="false" aria-controls="profileMenu"><span class="model-dot"></span><span id="modelName">读取配置…</span><span aria-hidden="true">⌄</span></button><div class="profile-menu" id="profileMenu" hidden><span class="menu-label">当前配置</span><div id="quickProfiles"></div><button id="openApiFromMenu" class="menu-manage">管理 API 配置 <span aria-hidden="true">↗</span></button></div></div><button type="button" class="text-button desktop-only desktop-connection" id="desktopConnectionBtn" hidden>设置密钥</button><span class="key-hint">优化 <kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd></span></footer>
+      </div>
+    </section>
+    <footer class="preview-footer"><div class="preview-states" role="group" aria-label="预览状态"><span>UI PREVIEW</span><button data-preview="empty" aria-pressed="true">空白</button><button data-preview="draft" aria-pressed="false">输入</button><button data-preview="result" aria-pressed="false">结果</button></div><span class="demo-note" id="apiStatus">点击优化会调用当前 API · 按配置计费</span></footer>
+  </main>
+  <dialog id="extensionDialog" aria-labelledby="extensionTitle"><div class="dialog-head"><span class="dialog-icon"><svg class="icon"><use href="#plus"/></svg></span><button class="icon-button" id="closeExtensions" aria-label="关闭扩展说明"><svg class="icon"><use href="#close"/></svg></button></div><h2 id="extensionTitle">小工具，慢慢长大。</h2><p>这里为后续功能留了位置。历史记录、提示词模板，都可以按需加入。</p><div class="extension-plan"><span>历史记录</span><span>提示词模板</span><span>自定义规则</span></div><p class="dialog-note">当前版本先专注于提示词优化。</p><button class="primary-button" id="doneExtensions">知道了</button></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
